@@ -295,6 +295,48 @@ function bindHeader() {
   });
 }
 
+/* ---------------- فيديو الهيرو ---------------- */
+function bindHeroVideo() {
+  const v = document.getElementById("heroVideo");
+  if (!v) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const slow = conn && (conn.saveData === true || ["slow-2g", "2g", "3g"].includes(conn.effectiveType));
+  if (reduce || slow) return;                    // الصورة تفضل هي الخلفية
+
+  const sources = [...v.querySelectorAll("source[data-src]")];
+  const start = () => {
+    sources.forEach((s) => { s.src = s.dataset.src; });
+    v.load();
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});         // iOS low-power أو منع autoplay
+  };
+  v.addEventListener("playing", () => v.classList.add("is-on"), { once: true });
+  v.addEventListener("canplay", start, { once: true });
+
+  // نحمّل بعد ما الصفحة تخلص أول رسم، ومن غير ما نزاحم صورة الـLCP
+  const kick = () => setTimeout(start, 1200);
+  if (document.readyState === "complete") kick();
+  else window.addEventListener("load", kick, { once: true });
+
+  // توفير بيانات: نوقف الفيديو لما التاب يختفي
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) v.pause(); else if (v.classList.contains("is-on")) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  });
+}
+
+/* ---------------- زر واتساب: يختفي وهو فوق الهيرو ---------------- */
+function bindFloat() {
+  const btn = document.querySelector(".wa-float");
+  const hero = document.querySelector(".hero");
+  if (!btn || !hero) return;
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => btn.classList.toggle("is-hidden", en.isIntersecting && en.intersectionRatio > 0.15));
+  }, { threshold: [0, 0.15, 0.6] });
+  io.observe(hero);
+}
+
 /* ---------------- ظهور تدريجي ---------------- */
 function bindReveal() {
   const els = $$(".reveal");
@@ -334,6 +376,8 @@ document.addEventListener("DOMContentLoaded", () => {
   bindTabs();
   bindHeader();
   bindReveal();
+  bindFloat();
+  bindHeroVideo();
   bindForm();
 
   $("#langBtn").addEventListener("click", () => applyLang(state.lang === "ar" ? "en" : "ar"));
