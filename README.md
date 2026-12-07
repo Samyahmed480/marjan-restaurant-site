@@ -24,7 +24,6 @@ assets/js/menu-data.js   ← البيانات
 assets/js/app.js         ← اللغة + المنيو + واتساب
 assets/img/*.webp        ← نسختين لكل صورة (-900 و -450)
 PROMPT.md                ← البروبت لإعادة توليد موقع شبهه
-REPORT.md                ← تحليل الموقع الأصلي
 CREDITS.md               ← تراخيص الصور
 ```
 
